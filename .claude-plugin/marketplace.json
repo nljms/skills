@@ -26,6 +26,15 @@
       "skills": [
         "./skills/mcp-switch"
       ]
+    },
+    {
+      "name": "optimize-photos",
+      "description": "Shrink photo folders for the web on macOS: resize to 2560px, JPEG quality 85, colour profile kept, originals untouched.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/optimize-photos"
+      ]
     }
   ]
 }

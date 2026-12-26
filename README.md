@@ -22,3 +22,4 @@ Or browse and install interactively after adding the marketplace:
 
 - [`doc-server`](./skills/doc-server) — serve project plans and docs as browsable HTML on a local port, grouped by project and git worktree.
 - [`mcp-switch`](./skills/mcp-switch) — switch an MCP provider between named account profiles (work vs personal Linear workspaces) with one command, per project.
+- [`optimize-photos`](./skills/optimize-photos) — shrink a photo folder for the web on macOS (2560px max, JPEG quality 85, colour profile kept), writing to a separate folder so originals stay untouched.
