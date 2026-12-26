@@ -26,8 +26,9 @@ switch.py rm <provider> <profile>               delete a profile from the store
 ```
 
 `setup` combines `add` + `use` in one step — the go-to command when setting up
-a provider for the first time. For known providers (currently: `linear`), the
-URL is filled in automatically; for anything else, pass `--url` or `--json`.
+a provider for the first time. For known providers (`excalidraw`, `figma`,
+`granola`, `linear`, `notion`, `sentry`, `slack`), the URL is filled in
+automatically; for anything else, pass `--url` or `--json`.
 
 `--server` names the server the profile registers as, on both `add` and `save`;
 it defaults to `<provider>-<profile>` on `add` and to the captured server's own

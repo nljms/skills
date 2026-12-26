@@ -10,8 +10,8 @@ switch.py setup linear personal
 switch.py use linear personal                   # switch later
 ```
 
-For known providers (currently: `linear`) the URL is automatic. For anything
-else, pass `--url`.
+For known providers (`excalidraw`, `figma`, `granola`, `linear`, `notion`,
+`sentry`, `slack`) the URL is automatic. For anything else, pass `--url`.
 
 Profiles live in `~/.claude/mcp/<project>/`, keyed on the main repository's
 directory name, so every worktree and subdirectory of a repo shares them — and

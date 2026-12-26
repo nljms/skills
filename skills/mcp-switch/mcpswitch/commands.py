@@ -12,7 +12,13 @@ from . import cli, store
 RECONNECT_HINT = "run /mcp (or restart the session) for this to take effect"
 
 KNOWN_URLS = {
+    "excalidraw": "https://mcp.excalidraw.com/mcp",
+    "figma": "https://mcp.figma.com/mcp",
+    "granola": "https://mcp.granola.ai/mcp",
     "linear": "https://mcp.linear.app/mcp",
+    "notion": "https://mcp.notion.com/mcp",
+    "sentry": "https://mcp.sentry.dev/mcp",
+    "slack": "https://mcp.slack.com/mcp",
 }
 
 

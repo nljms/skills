@@ -272,16 +272,16 @@ class TestSetup(unittest.TestCase):
 
     def test_setup_unknown_provider_without_url_fails(self):
         fake = SetupClaude()
-        result = commands.setup(self.root, CWD, PROJECT, "notion", "acme", fake)
+        result = commands.setup(self.root, CWD, PROJECT, "acmecorp", "prod", fake)
         self.assertFalse(result.ok)
         self.assertIn("no known URL", "\n".join(result.lines))
 
     def test_setup_unknown_provider_with_url_succeeds(self):
         fake = SetupClaude()
-        result = commands.setup(self.root, CWD, PROJECT, "notion", "acme", fake,
-                                url="https://mcp.notion.so/mcp")
+        result = commands.setup(self.root, CWD, PROJECT, "acmecorp", "prod", fake,
+                                url="https://mcp.acmecorp.dev/mcp")
         self.assertTrue(result.ok, "\n".join(result.lines))
-        self.assertEqual(store.get_active(self.root, PROJECT, "notion"), "acme")
+        self.assertEqual(store.get_active(self.root, PROJECT, "acmecorp"), "prod")
 
     def test_setup_with_json_config(self):
         fake = SetupClaude()
