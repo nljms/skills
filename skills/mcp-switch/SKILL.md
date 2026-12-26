@@ -1,6 +1,6 @@
 ---
 name: mcp-switch
-description: Set up or switch an MCP provider's account profile for a project. Stores named profiles — a work Linear workspace and a personal one, two Notion accounts, two Sentry orgs — per project, so every worktree shares the same account. Use when the user asks to set up, configure, or connect an MCP provider for a project, switch which account a provider points at, add a new profile, or check which profile is active.
+description: Set up or switch an MCP provider's account profile for a project. Stores named profiles — a work Linear workspace and a personal one, two Notion accounts, two Sentry orgs — per project, so every worktree shares the same account. Use when the user asks to set up, configure, or connect an MCP provider for a project, switch which account a provider points at, create or add a new profile, update or edit an existing profile, save or capture the current server config as a profile, list or show available profiles, remove or delete a profile, or check which profile is active.
 ---
 
 # mcp-switch
