@@ -33,6 +33,18 @@ def _parser():
     add.add_argument("--server", default=None,
                      help="registered server name (default <provider>-<profile>)")
 
+    setup = subs.add_parser("setup", help="add a profile and activate it in one step")
+    setup.add_argument("provider")
+    setup.add_argument("profile")
+    setup.add_argument("--url", default=None, help="server URL (omit for known providers)")
+    setup.add_argument("--transport", default="http", choices=["http", "sse"])
+    setup.add_argument("-H", "--header", action="append", default=[],
+                       help='header, e.g. -H "X-Api-Key: abc"')
+    setup.add_argument("--json", dest="json_config", default=None,
+                       help="raw server JSON, for stdio or anything unusual")
+    setup.add_argument("--server", default=None,
+                       help="registered server name (default <provider>-<profile>)")
+
     save = subs.add_parser("save", help="capture an already-configured server")
     save.add_argument("provider")
     save.add_argument("profile")
@@ -63,6 +75,11 @@ def main(argv=None, claude=None) -> int:
         result = commands.add(root, args.provider, args.profile, url=args.url,
                               transport=args.transport, headers=args.header,
                               json_config=args.json_config, server=args.server)
+    elif args.command == "setup":
+        result = commands.setup(root, cwd, project, args.provider, args.profile,
+                                claude, url=args.url, transport=args.transport,
+                                headers=args.header, json_config=args.json_config,
+                                server=args.server)
     elif args.command == "save":
         result = commands.save(root, cwd, args.provider, args.profile,
                                args.from_server, claude, server=args.server)

@@ -11,6 +11,10 @@ from . import cli, store
 
 RECONNECT_HINT = "run /mcp (or restart the session) for this to take effect"
 
+KNOWN_URLS = {
+    "linear": "https://mcp.linear.app/mcp",
+}
+
 
 @dataclass
 class Result:
@@ -264,6 +268,26 @@ def save(root, cwd, provider, profile, from_server, claude, server=None) -> Resu
             f"claude mcp remove {name} -s local, then: "
             f"switch.py use {provider} {profile}")
     return Result(True, lines)
+
+
+def setup(root, cwd, project, provider, profile, claude, url=None,
+          transport="http", headers=(), json_config=None, server=None) -> Result:
+    if not url and not json_config:
+        url = KNOWN_URLS.get(provider)
+        if not url:
+            return Result(False, [
+                f"no known URL for {provider} — provide --url or --json",
+                f"known providers with built-in URLs: {', '.join(sorted(KNOWN_URLS))}",
+            ])
+
+    add_result = add(root, provider, profile, url=url, transport=transport,
+                     headers=headers, json_config=json_config, server=server)
+    if not add_result.ok:
+        return add_result
+
+    use_result = use(root, cwd, project, provider, profile, claude)
+    lines = add_result.lines + use_result.lines
+    return Result(use_result.ok, lines)
 
 
 def rm(root, project, provider, profile) -> Result:

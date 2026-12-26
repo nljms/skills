@@ -1,14 +1,17 @@
 # mcp-switch
 
-One provider, several accounts. `mcp-switch` keeps named profiles for an MCP
-provider — a work Linear workspace and a personal one, two Notion accounts — and
-flips between them with one command, per project.
+Set up and switch MCP provider accounts, per project. `mcp-switch` keeps named
+profiles for an MCP provider — a work Linear workspace and a personal one, two
+Notion accounts — and flips between them with one command.
 
 ```
-switch.py add linear work --url https://mcp.linear.app/mcp
-switch.py add linear personal --url https://mcp.linear.app/mcp
-switch.py use linear personal
+switch.py setup linear work                     # add + activate in one step
+switch.py setup linear personal
+switch.py use linear personal                   # switch later
 ```
+
+For known providers (currently: `linear`) the URL is automatic. For anything
+else, pass `--url`.
 
 Profiles live in `~/.claude/mcp/<project>/`, keyed on the main repository's
 directory name, so every worktree and subdirectory of a repo shares them — and
