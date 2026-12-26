@@ -22,8 +22,8 @@ class TestSkillMd(unittest.TestCase):
 
     def test_documents_the_commands(self):
         text = self._text()
-        for command in ("switch.py use", "switch.py add", "switch.py list",
-                        "switch.py save", "switch.py rm"):
+        for command in ("switch.py setup", "switch.py use", "switch.py add",
+                        "switch.py list", "switch.py save", "switch.py rm"):
             self.assertIn(command, text)
 
     def test_documents_the_two_gotchas(self):
@@ -40,6 +40,10 @@ class TestSkillMd(unittest.TestCase):
         text = self._text()
         self.assertIn("refuses", text)
         self.assertIn("switch.py rm", text)
+
+    def test_description_triggers_on_setup(self):
+        head = self._text().split("---", 2)[1]
+        self.assertIn("set up", head.lower())
 
     def test_activation_is_described_as_per_project(self):
         text = self._text()

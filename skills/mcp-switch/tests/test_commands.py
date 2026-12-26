@@ -208,6 +208,101 @@ class TestSave(unittest.TestCase):
         self.assertIn("--url", "\n".join(result.lines))
 
 
+class SetupClaude:
+    """FakeClaude that supports add/remove for setup tests."""
+    CONNECTED = "n:\n  Status: ✔ Connected\n  Type: http\n  URL: https://mcp.linear.app/mcp"
+
+    def __init__(self, get_output=None, list_output=""):
+        self.calls = []
+        self.get_output = get_output or self.CONNECTED
+        self.list_output = list_output
+        self.registered = {}
+
+    def add_json(self, name, config, cwd):
+        self.calls.append(("add", name, config))
+        if name in self.registered:
+            from mcpswitch.cli import ClaudeError
+            raise ClaudeError(f"MCP server {name} already exists in local config")
+        self.registered[name] = config
+        return f"Added MCP server {name} to local config"
+
+    def remove(self, name, cwd):
+        self.calls.append(("remove", name, None))
+        if name not in self.registered:
+            from mcpswitch.cli import ClaudeError
+            raise ClaudeError(f'No MCP server named "{name}" in local scope')
+        del self.registered[name]
+        return f"Removed MCP server {name}"
+
+    def get(self, name, cwd):
+        return self.get_output
+
+    def list(self, cwd):
+        return self.list_output
+
+
+class TestSetup(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_setup_known_provider_writes_and_activates(self):
+        fake = SetupClaude()
+        result = commands.setup(self.root, CWD, PROJECT, "linear", "work", fake)
+        self.assertTrue(result.ok, "\n".join(result.lines))
+        self.assertEqual(store.read_profile(self.root, "linear", "work"), LINEAR)
+        self.assertEqual(store.get_active(self.root, PROJECT, "linear"), "work")
+        self.assertIn("linear-work", fake.registered)
+
+    def test_setup_uses_known_url_when_none_given(self):
+        fake = SetupClaude()
+        commands.setup(self.root, CWD, PROJECT, "linear", "work", fake)
+        cfg = store.read_profile(self.root, "linear", "work")
+        self.assertEqual(cfg["url"], "https://mcp.linear.app/mcp")
+
+    def test_setup_explicit_url_overrides_known(self):
+        fake = SetupClaude()
+        commands.setup(self.root, CWD, PROJECT, "linear", "work", fake,
+                       url="https://custom.linear.dev/mcp")
+        cfg = store.read_profile(self.root, "linear", "work")
+        self.assertEqual(cfg["url"], "https://custom.linear.dev/mcp")
+
+    def test_setup_unknown_provider_without_url_fails(self):
+        fake = SetupClaude()
+        result = commands.setup(self.root, CWD, PROJECT, "acmecorp", "prod", fake)
+        self.assertFalse(result.ok)
+        self.assertIn("no known URL", "\n".join(result.lines))
+
+    def test_setup_unknown_provider_with_url_succeeds(self):
+        fake = SetupClaude()
+        result = commands.setup(self.root, CWD, PROJECT, "acmecorp", "prod", fake,
+                                url="https://mcp.acmecorp.dev/mcp")
+        self.assertTrue(result.ok, "\n".join(result.lines))
+        self.assertEqual(store.get_active(self.root, PROJECT, "acmecorp"), "prod")
+
+    def test_setup_with_json_config(self):
+        fake = SetupClaude()
+        result = commands.setup(self.root, CWD, PROJECT, "local", "vault", fake,
+                                json_config=json.dumps({"type": "stdio", "command": "npx"}))
+        self.assertTrue(result.ok, "\n".join(result.lines))
+        self.assertEqual(store.get_active(self.root, PROJECT, "local"), "vault")
+
+    def test_setup_ends_with_reconnect_hint(self):
+        fake = SetupClaude()
+        result = commands.setup(self.root, CWD, PROJECT, "linear", "work", fake)
+        self.assertEqual(result.lines[-1], commands.RECONNECT_HINT)
+
+    def test_setup_bad_json_fails_without_activating(self):
+        fake = SetupClaude()
+        result = commands.setup(self.root, CWD, PROJECT, "local", "vault", fake,
+                                json_config="{oops")
+        self.assertFalse(result.ok)
+        self.assertIsNone(store.get_active(self.root, PROJECT, "local"))
+
+
 class TestRm(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
